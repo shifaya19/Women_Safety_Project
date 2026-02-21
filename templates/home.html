@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row align-items-center mt-5 pt-5">
+    <div class="col-md-6 text-center text-md-start">
+        <h1 class="display-4 fw-bold text-dark mb-4">Smart Women Safety Device</h1>
+        <p class="lead text-muted mb-4">An emergency contact & live location tracking system designed to provide peace
+            of mind and quick response when you need it most.</p>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">Get Started</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-5 rounded-pill shadow-sm ms-2">Login</a>
+    </div>
+    <div class="col-md-6 mt-5 mt-md-0 text-center">
+        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063206.png" alt="Safety Shield" class="img-fluid"
+            style="max-height: 400px; opacity: 0.9;">
+    </div>
+</div>
+{% endblock %}

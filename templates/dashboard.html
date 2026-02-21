@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Safety First{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold">Welcome, {{ user.first_name|default:user.username }}!</h2>
+        <p class="text-muted">Your personal safety dashboard.</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-start border-danger border-4">
+            <div class="card-body text-center p-4">
+                <i class="fa-solid fa-triangle-exclamation fa-3x text-danger mb-3"></i>
+                <h4 class="card-title fw-bold">SOS Alert</h4>
+                <p class="card-text text-muted mb-4">Send an immediate emergency alert with your live location.</p>
+                <a href="{% url 'sos' %}" class="btn btn-danger w-100 rounded-pill">Trigger SOS</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-start border-primary border-4">
+            <div class="card-body text-center p-4">
+                <i class="fa-solid fa-address-book fa-3x text-primary mb-3"></i>
+                <h4 class="card-title fw-bold">Emergency Contacts</h4>
+                <p class="card-text text-muted mb-4">Manage your trusted contacts ({{ contacts_count }} saved).</p>
+                <a href="{% url 'contact_list' %}" class="btn btn-outline-primary w-100 rounded-pill">Manage
+                    Contacts</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-start border-success border-4">
+            <div class="card-body text-center p-4">
+                <i class="fa-solid fa-clock-rotate-left fa-3x text-success mb-3"></i>
+                <h4 class="card-title fw-bold">Alert History</h4>
+                <p class="card-text text-muted mb-4">View your past alerts and statuses ({{ alerts_count }} records).
+                </p>
+                <a href="{% url 'alert_history' %}" class="btn btn-outline-success w-100 rounded-pill">View History</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

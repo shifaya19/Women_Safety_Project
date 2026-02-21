@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}SOS - Safety First{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mt-4">
+        <h2 class="fw-bold text-danger">EMERGENCY SOS</h2>
+        <p class="text-muted">Tap the button below to send an emergency alert with your current location.</p>
+    </div>
+</div>
+<div class="sos-container">
+    <button id="sosButton" class="sos-button">
+        <i class="fa-solid fa-power-off"></i>
+        SOS
+    </button>
+    <div id="statusMessage" class="mt-4 fw-bold text-center fs-5"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('sosButton').addEventListener('click', function () {
+        const statusMsg = document.getElementById('statusMessage');
+        statusMsg.innerHTML = '<span class="text-primary"><i class="fa-solid fa-spinner fa-spin"></i> Getting your location...</span>';
+
+        // Play a siren sound or vibrate
+        if (navigator.vibrate) {
+            navigator.vibrate([500, 200, 500, 200, 500]);
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(sendAlert, showError, {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            });
+        } else {
+            statusMsg.innerHTML = '<span class="text-danger">Geolocation is not supported by this browser.</span>';
+        }
+    });
+
+    function sendAlert(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const statusMsg = document.getElementById('statusMessage');
+
+        statusMsg.innerHTML = '<span class="text-primary"><i class="fa-solid fa-spinner fa-spin"></i> Sending alert details...</span>';
+
+        fetch("{% url 'trigger_sos' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                latitude: lat,
+                longitude: lng
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    statusMsg.innerHTML = `<span class="text-success"><i class="fa-solid fa-check-circle"></i> ${data.message}</span>`;
+                    setTimeout(() => {
+                        window.location.href = "{% url 'live_map' %}";
+                    }, 2000);
+                } else {
+                    statusMsg.innerHTML = `<span class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Error: ${data.message}</span>`;
+                }
+            })
+            .catch(error => {
+                statusMsg.innerHTML = `<span class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Error sending request.</span>`;
+            });
+    }
+
+    function showError(error) {
+        const statusMsg = document.getElementById('statusMessage');
+        switch (error.code) {
+            case error.PERMISSION_DENIED:
+                statusMsg.innerHTML = '<span class="text-danger">You denied the request for Geolocation. Please allow location access to use SOS.</span>';
+                break;
+            case error.POSITION_UNAVAILABLE:
+                statusMsg.innerHTML = '<span class="text-danger">Location information is unavailable.</span>';
+                break;
+            case error.TIMEOUT:
+                statusMsg.innerHTML = '<span class="text-danger">The request to get your location timed out.</span>';
+                break;
+            case error.UNKNOWN_ERROR:
+                statusMsg.innerHTML = '<span class="text-danger">An unknown error occurred.</span>';
+                break;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Delete Contact - Safety First{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <div class="card shadow border-danger">
+            <div class="card-body p-5">
+                <i class="fa-solid fa-triangle-exclamation fa-4x text-danger mb-4"></i>
+                <h3 class="mb-3">Delete Contact?</h3>
+                <p class="lead">Are you sure you want to delete <strong>{{ contact.name }}</strong> ({{ contact.relation
+                    }}) from your emergency contacts?</p>
+                <form method="post" class="mt-4 d-flex justify-content-center gap-3">
+                    {% csrf_token %}
+                    <a href="{% url 'contact_list' %}"
+                        class="btn btn-outline-secondary btn-lg px-4 rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-danger btn-lg px-4 rounded-pill">Yes, Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

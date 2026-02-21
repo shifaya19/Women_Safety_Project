@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Live Location Map - Safety First{% endblock %}
+
+{% block content %}
+<div class="row mt-3 mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold m-0"><i class="fa-solid fa-map-location-dot text-danger me-2"></i>Live Alert Location</h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-pill shadow-sm">Dashboard</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% if alert %}
+        <div class="card shadow border-danger border-2 mb-4">
+            <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center bg-light"
+                style="border-top-left-radius: 15px; border-top-right-radius: 15px;">
+                <div>
+                    <span class="badge bg-danger mb-1">Active SOS Alert</span>
+                    <h5 class="m-0 fw-bold">{{ alert.timestamp|date:"M d, Y H:i" }}</h5>
+                </div>
+                <!-- Leaflet JS setup -->
+                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+                <div class="text-end">
+                    <small class="text-muted d-block">Lat: {{ alert.latitude|stringformat:".4f" }}</small>
+                    <small class="text-muted d-block">Lng: {{ alert.longitude|stringformat:".4f" }}</small>
+                </div>
+            </div>
+            <!-- Map Container -->
+            <div id="map"
+                style="height: 500px; width: 100%; border-bottom-left-radius: 13px; border-bottom-right-radius: 13px;">
+            </div>
+        </div>
+
+        <script>
+            // Replace commas with dots for JS floats just in case
+            var lat = parseFloat("{{ alert.latitude|stringformat:'f' }}");
+            var lng = parseFloat("{{ alert.longitude|stringformat:'f' }}");
+
+            var map = L.map('map').setView([lat, lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            var marker = L.marker([lat, lng]).addTo(map);
+            marker.bindPopup("<div class='text-center'><b><i class='fa-solid fa-triangle-exclamation text-danger'></i> Emergency Location</b><br>User: {{ alert.user.username }}<br>Time: {{ alert.timestamp|time:'H:i' }}</div>").openPopup();
+        </script>
+        {% else %}
+        <div class="card shadow border-0">
+            <div class="card-body text-center p-5">
+                <i class="fa-brands fa-creative-commons-nd text-muted fa-4x mb-3"></i>
+                <h4 class="text-muted">No Active Alerts</h4>
+                <p class="text-muted">When you trigger an SOS, your location map will appear here.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

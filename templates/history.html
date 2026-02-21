@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Alert History - Safety First{% endblock %}
+
+{% block content %}
+<div class="row mt-3 mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold m-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Alert History</h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-pill shadow-sm">Dashboard</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-body p-0">
+                {% if alerts %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 py-3">Date & Time</th>
+                                <th class="py-3">Coordinates (Lat, Lng)</th>
+                                <th class="py-3">Status</th>
+                                <th class="text-end pe-4 py-3">Map Link (Google)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in alerts %}
+                            <tr>
+                                <td class="ps-4 align-middle fw-medium">{{ a.timestamp|date:"M d, Y" }} <br><small
+                                        class="text-muted">{{ a.timestamp|date:"h:i A" }}</small></td>
+                                <td class="align-middle">
+                                    <small>{{ a.latitude|stringformat:".4f" }}, {{ a.longitude|stringformat:".4f"
+                                        }}</small>
+                                </td>
+                                <td class="align-middle">
+                                    {% if a.status == 'active' %}
+                                    <span class="badge bg-danger rounded-pill px-3 py-2"><i
+                                            class="fa-solid fa-circle text-white me-1" style="font-size:0.5rem;"></i>{{
+                                        a.status|upper }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success rounded-pill px-3 py-2"><i
+                                            class="fa-solid fa-check text-white me-1" style="font-size:0.5rem;"></i>{{
+                                        a.status|upper }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4 align-middle">
+                                    <a href="https://www.google.com/maps/search/?api=1&query={{ a.latitude }},{{ a.longitude }}"
+                                        target="_blank"
+                                        class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm">
+                                        <i class="fa-solid fa-location-arrow me-1"></i> View Route
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-5">
+                    <i class="fa-regular fa-folder-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No alert history found.</h5>
+                    <p class="text-muted">You have no prior SOS records.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
